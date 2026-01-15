@@ -228,6 +228,11 @@ class ClassicTetris {
         nextOffsetY = 280,
         pauseX = 145, 
         pauseY = 220,
+        gameOverX = 50,
+        gameOverY = 150,
+        gameOverTitleSize = '32px',
+        gameOverStatsSize = '20px',
+        gameOverOverlayColor = 'rgba(0, 0, 0, 0.7)',
         
         zColor = [ '#fe103c', '#f890a7' ],
         sColor = [ '#66fd00', '#c4fe93' ],
@@ -306,6 +311,11 @@ class ClassicTetris {
     this.nextOffsetY = nextOffsetY;
     this.pauseX = pauseX;             // pause text coords
     this.pauseY = pauseY;
+    this.gameOverX = gameOverX;       // game over screen coords
+    this.gameOverY = gameOverY;
+    this.gameOverTitleSize = gameOverTitleSize;
+    this.gameOverStatsSize = gameOverStatsSize;
+    this.gameOverOverlayColor = gameOverOverlayColor;
     
     // canvas font 
     this.canvasFont = canvasFont;
@@ -335,7 +345,7 @@ class ClassicTetris {
     // for the game to count it as a click/tap
     this.tapClickMaxDistance = tapClickMaxDistance;
     
-    // sounds
+    this.gameOverSound = gameOverSound;
     this.rotateSound = rotateSound;             // rotation
     this.moveSound = moveSound;                 // move
     this.setSound = setSound;                   // piece lock
@@ -565,6 +575,8 @@ class ClassicTetris {
   }
   
   quit() {
+    
+    
     if (this.playing && this.gameState != ClassicTetris.STATE_GAME_OVER) {
       this._triggerGameOver();
     }
@@ -1572,6 +1584,11 @@ class ClassicTetris {
     this._drawPiece();
     this._drawHUD();
     this._drawNext();
+    
+    // draw game over screen if game is over
+    if (this.gameLoop === false && this.gameState === ClassicTetris.STATE_GAME_OVER && this.gameOverLine >= this.boardHeight) {
+      this._drawGameOverScreen();
+    }
   }
   
   _drawBackground() {
@@ -1754,12 +1771,35 @@ class ClassicTetris {
     this.context.stroke();
   }
   
+  // draw game over screen with final stats
+  _drawGameOverScreen() {
+    // draw semi-transparent overlay
+    this.context.fillStyle = this.gameOverOverlayColor;
+    this.context.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    
+    // draw game over title
+    this.context.font = `bold ${this.gameOverTitleSize} georgia`;
+    this.context.fillStyle = this.canvasFontColor;
+    this.context.textAlign = 'center';
+    this.context.fillText('GAME OVER', this.canvas.width / 2, this.gameOverY);
+    
+    // draw final stats
+    this.context.font = `${this.gameOverStatsSize} georgia`;
+    this.context.textAlign = 'left';
+    const statsStartY = this.gameOverY + 60;
+    const lineHeight = 35;
+    
+    this.context.fillText(`Score:  ${this.score}`, this.gameOverX, statsStartY);
+    this.context.fillText(`Lines:  ${this.lines}`, this.gameOverX, statsStartY + lineHeight);
+    this.context.fillText(`Level:  ${this.level}`, this.gameOverX, statsStartY + lineHeight * 2);
+    
+    // draw restart hint
+    this.context.font = `14px georgia`;
+    this.context.fillStyle = '#aaa';
+    this.context.textAlign = 'center';
+    this.context.fillText('Click "Play/Pause" to play again', this.canvas.width / 2, this.canvas.height - 30);
+  }
   
-  //-----------------------------------------------------------
-  // 
-  // sleep function
-  // 
-  //-----------------------------------------------------------
   
   _sleep() { return new Promise(requestAnimationFrame); }
   
